@@ -663,9 +663,13 @@ function fitTb(){
   const avail=tb.clientWidth-slotW-16;
   const width=()=>{const v=kids.map((c,i)=>c.classList.contains('ovf')?0:tbW[i]).filter(Boolean);return v.reduce((a,b)=>a+b,0)+24*(v.length-1)};
   const more=kids.length-1;kids[more].setAttribute('aria-haspopup','menu');kids[more].setAttribute('aria-expanded',menuBtn?'true':'false');
-  for(let i=more-1;i>=0&&width()>avail;i--){kids[i].classList.add('ovf')}
-  // a divider never sits at an edge
-  kids.forEach((c,i)=>{if(c.classList.contains('tdiv')){const after=kids.slice(i+1,more).some(x=>!x.classList.contains('ovf'));if(!after)c.classList.add('ovf')}});
+  // Right to left, closest to More first; Search always goes last.
+  const order=[];for(let i=more-1;i>=0;i--)if(kids[i].dataset.tb!=='search'&&!kids[i].classList.contains('tdiv'))order.push(kids[i]);
+  const srch=kids.find(c=>c.dataset.tb==='search');if(srch)order.push(srch);
+  const dv=kids.find(c=>c.classList.contains('tdiv'));
+  const fixDiv=()=>{if(!dv)return;const i=kids.indexOf(dv),vis=x=>!x.classList.contains('ovf');
+    dv.classList.toggle('ovf',!(kids.slice(0,i).some(vis)&&kids.slice(i+1,more).some(vis)))};
+  fixDiv();for(const c of order){if(width()<=avail)break;c.classList.add('ovf');fixDiv()}
   if(menu.classList.contains('open'))closeMenu();
 }
 new ResizeObserver(()=>fitTb()).observe(items.parentNode);
