@@ -699,5 +699,7 @@ function edge(){grid.classList.toggle('sc-r',grid.scrollLeft+grid.clientWidth<gr
 grid.addEventListener('scroll',edge,{passive:true});addEventListener('resize',edge);edge();
 document.fonts.ready.then(()=>{snap();measureTb();fitTb()});
 </script>
+<!-- Same cookieless PostHog setup as the rest of oricohen.co: anonymous page views, no identify -->
+<script src="/src/analytics.js" defer></script>
 </body>
 </html>
