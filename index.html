@@ -50,6 +50,10 @@
   --rai-comp-toolbar-item-icon-default:#757575;
   --rai-comp-toolbar-item-icon-hover:#424242;
   --rai-comp-toolbar-item-label-default:#616161;
+  --rai-comp-toolbar-item-icon-disabled:#bdbdbd;
+  --rai-comp-toolbar-item-label-disabled:#9e9e9e;
+  --rai-comp-tooltip-background:#616161;
+  --rai-comp-tooltip-text:#ffffff;
   --rai-comp-toolbar-item-label-hover:#212121;
   --rai-comp-toolbar-divider:#e0e0e0;
   --rai-comp-data-table-background-default:#ffffff;
@@ -119,6 +123,10 @@
   --rai-comp-toolbar-item-icon-default:#ffffffde;
   --rai-comp-toolbar-item-icon-hover:#ffffff;
   --rai-comp-toolbar-item-label-default:#ffffff99;
+  --rai-comp-toolbar-item-icon-disabled:#ffffff61;
+  --rai-comp-toolbar-item-label-disabled:#ffffff61;
+  --rai-comp-tooltip-background:#e0e0e0;
+  --rai-comp-tooltip-text:#212121;
   --rai-comp-toolbar-item-label-hover:#ffffffde;
   --rai-comp-toolbar-divider:#ffffff1f;
   --rai-comp-data-table-background-default:#212121;
@@ -180,6 +188,14 @@ svg{display:block;flex:none}
 .toolbar .items{display:flex;align-items:center;gap:24px}
 .ti{transition:background-color .1s,color .1s;height:56px;min-width:48px;padding:4px 8px;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--rai-comp-toolbar-item-icon-default);position:relative}
 .ti span{font-size:12px;line-height:16px;font-weight:500;text-transform:uppercase;color:var(--rai-comp-toolbar-item-label-default);white-space:nowrap}
+.ti[aria-disabled="true"],.ti[aria-disabled="true"]:hover,.ti[aria-disabled="true"]:active{background:none;color:var(--rai-comp-toolbar-item-icon-disabled);cursor:not-allowed}
+.ti[aria-disabled="true"] span,.ti[aria-disabled="true"]:hover span{color:var(--rai-comp-toolbar-item-label-disabled)}
+.menu button[aria-disabled="true"]{color:var(--rai-comp-toolbar-item-label-disabled);cursor:not-allowed}
+.menu button[aria-disabled="true"] svg{color:var(--rai-comp-toolbar-item-icon-disabled)}
+.menu button[aria-disabled="true"]:hover{background:none}
+/* Tooltip (DS Tooltip, Medium) */
+.tip{position:fixed;z-index:40;max-width:320px;padding:4px 8px;border-radius:4px;background:var(--rai-comp-tooltip-background);color:var(--rai-comp-tooltip-text);font-size:12px;line-height:16px;letter-spacing:.0333em;pointer-events:none;opacity:0;transition:opacity .1s cubic-bezier(.4,0,1,1);white-space:normal;overflow-wrap:anywhere}
+.tip.show{opacity:1;transition:opacity .12s cubic-bezier(.2,0,0,1)}
 .ti:hover{background:var(--rai-comp-toolbar-item-background-hover);color:var(--rai-comp-toolbar-item-icon-hover)}
 .ti:hover span{color:var(--rai-comp-toolbar-item-label-hover)}
 .ti:active{background:var(--rai-comp-toolbar-item-background-pressed)}
@@ -229,7 +245,7 @@ a:focus-visible{outline:2px solid var(--rai-sys-color-border-focus-ring);outline
 .tbody .tr{cursor:pointer;transition:background-color .15s cubic-bezier(.2,0,0,1)}
 .tbody .td{isolation:isolate}
 .tbody .td::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--rai-comp-data-table-background-hover);opacity:0;transition:opacity .12s cubic-bezier(.2,0,0,1)}
-.tbody .tr:hover .td::before,.tbody .tr:focus-within .td::before{opacity:1}
+.tbody .tr:hover .td::before,.tbody .tr:has(:focus-visible) .td::before{opacity:1}
 a.lnk{color:var(--rai-comp-link-text-default);text-decoration:none}
 a.lnk:hover{color:var(--rai-comp-link-text-hover);text-decoration:underline}
 .logo{display:flex;align-items:center;gap:4px;flex:1;min-width:0}
@@ -258,7 +274,7 @@ a.lnk:hover{color:var(--rai-comp-link-text-hover);text-decoration:underline}
 .ib:active{background:var(--rai-comp-icon-button-background-pressed);color:var(--rai-comp-icon-button-icon-pressed)}
 .ib[aria-disabled="true"]{color:var(--rai-comp-icon-button-icon-disabled);background:none;cursor:not-allowed}
 .acts{display:flex;gap:4px;opacity:0;pointer-events:none;transition:opacity .12s cubic-bezier(.4,0,1,1)}
-.tr:hover .acts,.tr:focus-within .acts,.tr.sel .acts,.tr.busy .acts{opacity:1;pointer-events:auto;transition:opacity .16s cubic-bezier(.2,0,0,1)}
+.tr:hover .acts,.tr:has(:focus-visible) .acts,.tr.sel .acts,.tr.busy .acts{opacity:1;pointer-events:auto;transition:opacity .16s cubic-bezier(.2,0,0,1)}
 /* Footer */
 .foot{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:8px 8px 8px 16px;background:var(--rai-sys-color-background-surface);border-bottom:1px solid var(--rai-sys-color-border-divider-default);font-size:12px;line-height:16px;letter-spacing:.0333em}
 .pag{display:flex;align-items:center;justify-content:flex-end;flex:1;padding:0 8px;gap:16px;height:32px;color:var(--rai-comp-pagination-text-default)}
@@ -322,6 +338,7 @@ a.lnk:hover{color:var(--rai-comp-link-text-hover);text-decoration:underline}
         <span id="range" class="hug" aria-live="polite">1–6 of 6</span>
       </nav>
     </div>
+    <div class="tip" id="tip" role="tooltip"></div>
     <div class="menu" id="menu" role="menu" aria-label="More actions"></div>
     <div class="popover" id="popover" role="dialog" aria-labelledby="poT"><div class="pbx"><div class="pt" id="poT"></div><div class="pb" id="poB"></div></div><a class="lnk" href="#" id="poL"></a></div>
     <div class="snack" id="snack" role="status"><span id="snackI"></span><span id="snackT"></span></div>
@@ -329,7 +346,7 @@ a.lnk:hover{color:var(--rai-comp-link-text-hover);text-decoration:underline}
 </div>
 <div class="scrim" id="scrim">
   <div class="popup" role="alertdialog" aria-modal="true" aria-labelledby="pTitle" aria-describedby="pQ">
-    <div class="ph"><h2 id="pTitle"></h2><button class="ib" id="pClose" aria-label="Close"><span data-i="close20"></span></button></div>
+    <div class="ph"><h2 id="pTitle"></h2><button class="ib" id="pClose" aria-label="Close" data-tip="Close"><span data-i="close20"></span></button></div>
     <div class="pdiv"></div>
     <div class="pc"><div class="q" id="pQ"></div><div class="s" id="pS"></div></div>
     <div class="pdiv"></div>
@@ -416,7 +433,7 @@ function statusCell(r){
   const tone=STATUS[r.status];
   let h=`<div class="st"><span class="w hug s-${tone}">${r.status}</span>`;
   if(r.status==='Initializing')h+=`<span class="hg" aria-label="In progress">${ic('hourglass16')}</span>`;
-  if(INFO[r.status])h+=`<button class="ib sm" data-info="${r.id}" aria-label="Why ${r.status.toLowerCase()}" aria-expanded="false" aria-controls="popover">${ic('info16')}</button>`;
+  if(INFO[r.status])h+=`<button class="ib sm" data-info="${r.id}" aria-label="Why ${r.status.toLowerCase()}" data-tip="${r.status==='Pending'?'Why it\'s pending':'Why it failed'}" aria-expanded="false" aria-controls="popover">${ic('info16')}</button>`;
   if(r.time)h+=`<span class="tm">(${r.time})</span>`;
   return h+'</div>';
 }
@@ -424,9 +441,9 @@ function actCell(r){
   const run=canRun(r)||r.status==='Initializing';
   const dis=r.status==='Initializing';
   return `<div class="acts">
-   <button class="ib" data-act="${run?'run':'stop'}" data-id="${r.id}" aria-label="${run?'Run':'Stop'} ${r.name}" ${dis?'aria-disabled="true" title="Can\'t run while initializing"':''}>${ic(run?'play20':'stop20')}</button>
-   <button class="ib" data-act="copy" data-id="${r.id}" aria-label="Copy ${r.name}">${ic('copy20')}</button>
-   <button class="ib" data-act="delete" data-id="${r.id}" aria-label="Delete ${r.name}">${ic('delete20')}</button></div>`;
+   <button class="ib" data-act="${run?'run':'stop'}" data-id="${r.id}" aria-label="${run?'Run':'Stop'} ${r.name}" data-tip="${dis?'Can\'t run while initializing':run?'Run':'Stop'}" ${dis?'aria-disabled="true"':''}>${ic(run?'play20':'stop20')}</button>
+   <button class="ib" data-act="copy" data-id="${r.id}" aria-label="Copy ${r.name}" data-tip="Copy">${ic('copy20')}</button>
+   <button class="ib" data-act="delete" data-id="${r.id}" aria-label="Delete ${r.name}" data-tip="Delete">${ic('delete20')}</button></div>`;
 }
 // ---- Motion ----
 // One vocabulary: things enter with ease-out and leave faster with ease-in.
@@ -468,7 +485,7 @@ function updateSel(animate){
   const cnt=document.getElementById('count'),txt=`${n} workload${n===1?'':'s'} selected`;
   if(cnt.textContent!==txt){cnt.textContent=txt;snap(cnt.parentNode);animate&&anim(cnt,[{opacity:.3},{opacity:1}],160)}
   document.getElementById('range').textContent=rows.length?`1–${rows.length} of ${rows.length}`:'0 of 0';
-  renderToolbar(animate);
+  renderToolbar(animate);tbState();
 }
 function setCb(l,state,animate){
   if(!l)return;const cur=l.classList.contains('on')?'on':l.classList.contains('mixed')?'mixed':'';
@@ -492,7 +509,7 @@ async function renderToolbar(animate){
     if(tok!==tbToken)return;
   }
   items.innerHTML=tbHTML(key==='sel');snap(items);measureTb();fitTb();
-  items.querySelectorAll('.ti').forEach((b,i)=>b.tabIndex=i?-1:0);
+  items.querySelectorAll('.ti').forEach((b,i)=>b.tabIndex=i?-1:0);tbState();
   if(hadFocus)items.querySelector('.ti').focus();
   // Enter: the new set rises in, left to right, so the eye reads them as one group.
   if(animate&&!first)[...items.children].forEach((c,i)=>anim(c,[{opacity:0,translate:'0 6px'},{opacity:1,translate:'0 0'}],200,{delay:i*28}));
@@ -634,6 +651,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-tb]');
   if(t&&t.dataset.tb==='more'){const open=menuBtn===t;closeMenu();if(!open)openMenu(t);return}
   if(menuBtn&&!e.target.closest('#menu'))closeMenu();
+  if(t&&t.getAttribute('aria-disabled')==='true')return;
   if(t){if(t.closest('#menu'))closeMenu(true);const k=t.dataset.tb;if(k==='run'||k==='stop')doRunStop(k,0);else if(k==='delete')doDelete(0);else if(k==='copy')doCopy(0,true);return}
   if(e.target.closest('a[href="#"]')){e.preventDefault();return}
   // A click anywhere on a row toggles it, except on its own controls
@@ -650,6 +668,41 @@ document.addEventListener('keydown',e=>{
 // Toolbar arrow keys
 items.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const b=[...items.querySelectorAll('.ti')];const i=b.indexOf(document.activeElement);if(i<0)return;const n=b[(i+(e.key==='ArrowRight'?1:-1)+b.length)%b.length];b.forEach(x=>x.tabIndex=-1);n.tabIndex=0;n.focus()});
 const START=rows.map(r=>({...r}));
+// ---- Top bar Run / Stop ----
+// One item selected: only the action its status allows is enabled; the other says why in a tooltip.
+// Several: all enabled, the popup explains what changes and what stays.
+function tbState(){
+  const one=sel.size===1?rows.find(r=>sel.has(r.id)):null;
+  const why={run:r=>r.status==='Initializing'?`${q(r.name)} is initializing`:`${q(r.name)} is already running`,
+             stop:r=>r.status==='Initializing'?`${q(r.name)} is initializing`:`${q(r.name)} isn't running`};
+  [['run',canRun],['stop',canStop]].forEach(([k,can])=>{const b=items.querySelector(`.ti[data-tb="${k}"]`);if(!b)return;
+    if(one&&!can(one)){b.setAttribute('aria-disabled','true');b.dataset.tip=why[k](one)}else{b.removeAttribute('aria-disabled');delete b.dataset.tip}});
+}
+// ---- Tooltips ----
+// Icon-only and disabled controls carry data-tip; cut-off text shows its full value. Hover and keyboard focus.
+const tip=document.getElementById('tip');let tipT,tipEl=null,tipWarm=0;
+function tipText(el){if(el.dataset.tip)return el.dataset.tip;
+  if(el.matches('.t,.tm')&&el.scrollWidth>el.clientWidth+1)return el.textContent.trim();return ''}
+function tipTarget(n){if(!n||!n.closest)return null;const a=n.closest('[data-tip]');if(a)return a;const t=n.closest('.t,.tm');return t&&tipText(t)?t:null}
+function showTip(el){const t=tipText(el);if(!t)return;tipEl=el;tip.textContent=t;tip.classList.add('show');
+  const b=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;let top=b.top-h-6;if(top<4)top=b.bottom+6;
+  tip.style.left=Math.max(4,Math.min(innerWidth-w-4,b.left+b.width/2-w/2))+'px';tip.style.top=top+'px';
+  const lb=el.getAttribute('aria-label');if(!lb||lb!==t){tip.id='tip';el.setAttribute('aria-describedby','tip')}}
+function hideTip(){clearTimeout(tipT);tipArmed=null;if(tipEl){tipEl.removeAttribute('aria-describedby');tipWarm=Date.now()}tipEl=null;tip.classList.remove('show')}
+let tipArmed=null;
+function armTip(el){if(el===tipEl||el===tipArmed)return;clearTimeout(tipT);tipArmed=el;if(tipEl)hideTip();
+  // short delay; moving straight to a neighbour shows at once
+  tipT=setTimeout(()=>{tipArmed=null;showTip(el)},Date.now()-tipWarm<400?0:500)}
+let tipLast=null;
+function onPtr(e){if(e.target===tipLast)return;tipLast=e.target;const el=tipTarget(e.target);if(el)armTip(el);else if(tipEl||tipT)hideTip()}
+// pointermove too: row actions only take pointer events once the row is hovered
+document.addEventListener('pointerover',onPtr);document.addEventListener('pointermove',onPtr,{passive:true});
+document.addEventListener('focusin',e=>{const el=tipTarget(e.target);if(el&&e.target.matches(':focus-visible'))armTip(el);else hideTip()});
+document.addEventListener('focusout',hideTip);
+document.addEventListener('pointerdown',hideTip,true);
+addEventListener('scroll',hideTip,true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tipEl){hideTip()}},true);
+
 // ---- Toolbar overflow ----
 // When space runs out, items move into More one by one, starting with the one closest to More.
 // Items moved into More keep their icon and label as the menu item.
@@ -676,7 +729,7 @@ new ResizeObserver(()=>fitTb()).observe(items.parentNode);
 const menu=document.getElementById('menu');let menuBtn=null;
 function openMenu(btn){
   const hidden=[...items.querySelectorAll('.ti.ovf')];if(!hidden.length)return;
-  menu.innerHTML=hidden.map(h=>`<button role="menuitem" data-tb="${h.dataset.tb}">${h.querySelector('svg').outerHTML}<span>${h.textContent}</span></button>`).join('');
+  menu.innerHTML=hidden.map(h=>`<button role="menuitem" data-tb="${h.dataset.tb}" ${h.getAttribute('aria-disabled')==='true'?`aria-disabled="true" data-tip="${h.dataset.tip}"`:''}>${h.querySelector('svg').outerHTML}<span>${h.textContent}</span></button>`).join('');
   menu.classList.add('open');
   const m=document.getElementById('main').getBoundingClientRect(),b=btn.getBoundingClientRect();
   menu.style.top=(b.bottom-m.top+4)+'px';menu.style.left=(b.right-m.left-menu.offsetWidth)+'px';
